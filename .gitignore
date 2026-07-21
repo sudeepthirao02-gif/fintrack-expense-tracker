@@ -1,0 +1,22 @@
+# Byte-compiled / optimized / DLL files
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Database
+*.db
+*.sqlite
+fintrack.db
+
+# Virtual environments
+venv/
+env/
+ENV/
+
+# PyTest / Coverage
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Environment variables
+.env

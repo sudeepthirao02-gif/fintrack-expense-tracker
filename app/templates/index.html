@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinTrack — Intelligent Expense Tracker</title>
+    <meta name="description" content="Full-stack expense tracking web application with REST API, JWT auth, and financial analytics.">
+    <!-- Font Awesome Icons & Chart.js -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+    <!-- AUTHENTICATION VIEW -->
+    <div id="auth-view">
+        <div class="auth-card glass-panel">
+            <div class="brand-header">
+                <div class="brand-logo">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>FinTrack</span>
+                </div>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">Smart Expense Tracking & Financial Insights</p>
+            </div>
+
+            <div id="auth-alert" class="alert-box"></div>
+
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="tab-login" onclick="switchAuthTab('login')">Login</button>
+                <button class="auth-tab" id="tab-register" onclick="switchAuthTab('register')">Register</button>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label class="form-label" for="login-email">Email or Username</label>
+                    <input type="text" id="login-email" class="form-control" placeholder="name@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="login-password">Password</label>
+                    <input type="password" id="login-password" class="form-control" placeholder="••••••••" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+                    <i class="fa-solid fa-right-to-bracket"></i> Sign In
+                </button>
+            </form>
+
+            <!-- Register Form -->
+            <form id="register-form" onsubmit="handleRegister(event)" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label" for="reg-username">Username</label>
+                    <input type="text" id="reg-username" class="form-control" placeholder="alex_dev" required minlength="3">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="reg-email">Email Address</label>
+                    <input type="email" id="reg-email" class="form-control" placeholder="alex@example.com" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="reg-password">Password</label>
+                    <input type="password" id="reg-password" class="form-control" placeholder="Min. 6 characters" required minlength="6">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.5rem;">
+                    <i class="fa-solid fa-user-plus"></i> Create Account
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MAIN APP DASHBOARD VIEW -->
+    <div id="app-view">
+        <!-- Navigation Header -->
+        <header class="navbar">
+            <div class="brand-logo" style="font-size: 1.5rem;">
+                <i class="fa-solid fa-chart-line"></i>
+                <span>FinTrack</span>
+            </div>
+            
+            <div class="nav-actions">
+                <div class="user-badge">
+                    <div class="user-avatar" id="nav-user-avatar">U</div>
+                    <span id="nav-user-name">User</span>
+                </div>
+                <button class="btn btn-secondary btn-icon" title="Logout" onclick="handleLogout()">
+                    <i class="fa-solid fa-arrow-right-from-bracket"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Controls & Date Selector Bar -->
+            <div class="controls-bar">
+                <div class="filter-group">
+                    <label for="select-month" class="form-label" style="margin-bottom:0;">Period:</label>
+                    <select id="select-month" class="form-control" style="width: 140px;" onchange="loadDashboardData()">
+                        <option value="1">January</option>
+                        <option value="2">February</option>
+                        <option value="3">March</option>
+                        <option value="4">April</option>
+                        <option value="5">May</option>
+                        <option value="6">June</option>
+                        <option value="7">July</option>
+                        <option value="8">August</option>
+                        <option value="9">September</option>
+                        <option value="10">October</option>
+                        <option value="11">November</option>
+                        <option value="12">December</option>
+                    </select>
+                    <select id="select-year" class="form-control" style="width: 100px;" onchange="loadDashboardData()">
+                        <option value="2026">2026</option>
+                        <option value="2025">2025</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <button class="btn btn-secondary" onclick="openCategoryModal()">
+                        <i class="fa-solid fa-folder-plus"></i> Category
+                    </button>
+                    <button class="btn btn-secondary" onclick="openBudgetModal()">
+                        <i class="fa-solid fa-sliders"></i> Set Budget
+                    </button>
+                    <button class="btn btn-primary" onclick="openTransactionModal()">
+                        <i class="fa-solid fa-plus"></i> New Transaction
+                    </button>
+                </div>
+            </div>
+
+            <!-- Summary Cards Grid -->
+            <div class="summary-grid">
+                <div class="summary-card glass-panel">
+                    <div class="card-header">
+                        <span class="card-title">Total Income</span>
+                        <div class="card-icon income"><i class="fa-solid fa-wallet"></i></div>
+                    </div>
+                    <div class="card-value" id="val-income">$0.00</div>
+                    <div class="card-subtext" id="sub-income">0 transactions this month</div>
+                </div>
+
+                <div class="summary-card glass-panel">
+                    <div class="card-header">
+                        <span class="card-title">Total Expenses</span>
+                        <div class="card-icon expense"><i class="fa-solid fa-credit-card"></i></div>
+                    </div>
+                    <div class="card-value" id="val-expense">$0.00</div>
+                    <div class="card-subtext" id="sub-expense">0 transactions this month</div>
+                </div>
+
+                <div class="summary-card glass-panel">
+                    <div class="card-header">
+                        <span class="card-title">Net Savings</span>
+                        <div class="card-icon savings"><i class="fa-solid fa-piggy-bank"></i></div>
+                    </div>
+                    <div class="card-value" id="val-savings">$0.00</div>
+                    <div class="card-subtext" id="sub-savings">Income minus expenses</div>
+                </div>
+
+                <div class="summary-card glass-panel">
+                    <div class="card-header">
+                        <span class="card-title">Savings Rate</span>
+                        <div class="card-icon rate"><i class="fa-solid fa-chart-pie"></i></div>
+                    </div>
+                    <div class="card-value" id="val-rate">0.0%</div>
+                    <div class="card-subtext">Percentage of income saved</div>
+                </div>
+            </div>
+
+            <!-- Analytics Dashboard Grid -->
+            <div class="dashboard-grid">
+                <div class="chart-card glass-panel">
+                    <h3>Spending & Income Trends</h3>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.5rem;">Multi-month financial comparison</p>
+                    <div class="chart-container">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card glass-panel">
+                    <h3>Expense by Category</h3>
+                    <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 0.5rem;">Monthly category distribution</p>
+                    <div class="chart-container">
+                        <canvas id="categoryChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content Grid: Transactions Table + Budgets -->
+            <div class="content-grid">
+                <!-- Transactions Table Card -->
+                <div class="section-card glass-panel">
+                    <div class="section-header">
+                        <h3>Recent Transactions</h3>
+                        <div class="filter-group">
+                            <input type="text" id="search-tx" class="form-control" placeholder="Search..." style="width: 150px; padding: 0.4rem 0.8rem;" oninput="debounceSearch()">
+                            <select id="filter-type" class="form-control" style="width: 120px; padding: 0.4rem 0.8rem;" onchange="loadTransactions()">
+                                <option value="">All Types</option>
+                                <option value="expense">Expense</option>
+                                <option value="income">Income</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="custom-table">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Category</th>
+                                    <th>Description</th>
+                                    <th>Type</th>
+                                    <th>Amount</th>
+                                    <th style="text-align: right;">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="transactions-body">
+                                <tr><td colspan="6" style="text-align: center; color: var(--text-muted);">Loading transactions...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Monthly Budgets Card -->
+                <div class="section-card glass-panel">
+                    <div class="section-header">
+                        <h3>Category Budgets</h3>
+                        <button class="btn btn-secondary btn-icon" onclick="openBudgetModal()"><i class="fa-solid fa-plus"></i></button>
+                    </div>
+
+                    <div id="budgets-container" class="budget-list">
+                        <p style="color: var(--text-muted); font-size: 0.9rem;">Loading budgets...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- MODAL: Add / Edit Transaction -->
+    <div id="tx-modal" class="modal-overlay">
+        <div class="modal-card glass-panel">
+            <div class="modal-header">
+                <h3 id="tx-modal-title">New Transaction</h3>
+                <button class="btn-close" onclick="closeModal('tx-modal')">&times;</button>
+            </div>
+            <div id="tx-alert" class="alert-box"></div>
+            <form id="tx-form" onsubmit="saveTransaction(event)">
+                <input type="hidden" id="tx-id">
+                <div class="form-group">
+                    <label class="form-label" for="tx-type">Transaction Type</label>
+                    <select id="tx-type" class="form-control" required onchange="filterCategoriesByType()">
+                        <option value="expense">Expense</option>
+                        <option value="income">Income</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="tx-category">Category</label>
+                    <select id="tx-category" class="form-control" required>
+                        <option value="">Select Category</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="tx-amount">Amount ($)</label>
+                    <input type="number" step="0.01" min="0.01" id="tx-amount" class="form-control" placeholder="0.00" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="tx-date">Date</label>
+                    <input type="date" id="tx-date" class="form-control" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="tx-desc">Description</label>
+                    <input type="text" id="tx-desc" class="form-control" placeholder="e.g. Grocery store purchase">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Save Transaction</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Set Budget -->
+    <div id="budget-modal" class="modal-overlay">
+        <div class="modal-card glass-panel">
+            <div class="modal-header">
+                <h3>Set Monthly Budget</h3>
+                <button class="btn-close" onclick="closeModal('budget-modal')">&times;</button>
+            </div>
+            <div id="budget-alert" class="alert-box"></div>
+            <form id="budget-form" onsubmit="saveBudget(event)">
+                <div class="form-group">
+                    <label class="form-label" for="budget-category">Expense Category</label>
+                    <select id="budget-category" class="form-control" required></select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="budget-limit">Monthly Limit ($)</label>
+                    <input type="number" step="0.01" min="1" id="budget-limit" class="form-control" placeholder="500.00" required>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Set Budget</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: Add Category -->
+    <div id="cat-modal" class="modal-overlay">
+        <div class="modal-card glass-panel">
+            <div class="modal-header">
+                <h3>Add Custom Category</h3>
+                <button class="btn-close" onclick="closeModal('cat-modal')">&times;</button>
+            </div>
+            <div id="cat-alert" class="alert-box"></div>
+            <form id="cat-form" onsubmit="saveCategory(event)">
+                <div class="form-group">
+                    <label class="form-label" for="cat-name">Category Name</label>
+                    <input type="text" id="cat-name" class="form-control" placeholder="e.g. Subscriptions" required>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="cat-type">Category Type</label>
+                    <select id="cat-type" class="form-control" required>
+                        <option value="expense">Expense</option>
+                        <option value="income">Income</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="cat-color">Color</label>
+                    <input type="color" id="cat-color" class="form-control" value="#6366f1" style="height: 42px; padding: 4px;">
+                </div>
+                <button type="submit" class="btn btn-primary" style="width: 100%;">Add Category</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/charts.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>
