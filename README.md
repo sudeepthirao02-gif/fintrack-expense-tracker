@@ -1,10 +1,12 @@
 # FinTrack — Expense Tracker Web Application
 
+[![GitHub Repository](https://img.shields.io/badge/GitHub-fintrack--expense--tracker-blue?logo=github)](https://github.com/sudeepthirao02-gif/fintrack-expense-tracker)
 ![Python](https://img.shields.io/badge/Python-3.9%2B-blue)
 ![Flask](https://img.shields.io/badge/Flask-3.0.3-green)
 ![PostgreSQL/SQLite](https://img.shields.io/badge/Relational_DB-SQL-orange)
 ![PyTest](https://img.shields.io/badge/PyTest-85%25%2B_Coverage-brightgreen)
 ![JWT](https://img.shields.io/badge/Auth-JWT-red)
+
 
 FinTrack is a full-stack expense tracking web application built with **Python**, **Flask**, relational **SQL database** architecture, and a modern **SPA** (Single Page Application) frontend. It supports user registration, secure **JWT-based authentication**, real-time budget status alerts, full CRUD operations for transactions and categories, and multi-month aggregate financial reports.
 
